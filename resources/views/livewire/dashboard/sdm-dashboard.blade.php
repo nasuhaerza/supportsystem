@@ -4,31 +4,68 @@
         <flux:subheading>Selamat datang, {{ auth()->user()->name }}.</flux:subheading>
     </div>
 
-    <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
-        <div class="flex items-center gap-4">
-            <flux:avatar :name="auth()->user()->name" :initials="auth()->user()->initials()" size="lg" />
-            <div>
-                <div class="font-semibold text-lg">{{ auth()->user()->name }}</div>
-                <div class="text-sm text-zinc-500">{{ auth()->user()->email }}</div>
-                <div class="mt-1 flex gap-2">
-                    @foreach(auth()->user()->roles as $role)
-                        <flux:badge size="sm" variant="pill">{{ $role->display_name }}</flux:badge>
-                    @endforeach
-                    @if(auth()->user()->division)
-                        <flux:badge size="sm" variant="pill" color="blue">
-                            {{ auth()->user()->division->name }}
-                        </flux:badge>
-                    @endif
-                </div>
-            </div>
+    {{-- ── Stats ──────────────────────────────────────────────────────────── --}}
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:icon name="clock" class="size-5 mb-2 text-yellow-500" />
+            <div class="text-2xl font-bold">{{ $this->stats['pending_sdm'] }}</div>
+            <div class="text-xs text-zinc-500">Menunggu Pemeriksaan SDM</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:icon name="clipboard-document-check" class="size-5 mb-2 text-blue-500" />
+            <div class="text-2xl font-bold">{{ $this->stats['reviewed'] }}</div>
+            <div class="text-xs text-zinc-500">Sudah Diperiksa SDM</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:icon name="arrow-path" class="size-5 mb-2 text-orange-500" />
+            <div class="text-2xl font-bold">{{ $this->stats['needs_revision'] }}</div>
+            <div class="text-xs text-zinc-500">Memerlukan Revisi</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:icon name="check-circle" class="size-5 mb-2 text-green-500" />
+            <div class="text-2xl font-bold">{{ $this->stats['fully_approved'] }}</div>
+            <div class="text-xs text-zinc-500">Disetujui Semua Tahap</div>
         </div>
     </div>
 
+    {{-- ── Pending queue ──────────────────────────────────────────────────── --}}
+    <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+        <div class="mb-4 flex items-center justify-between">
+            <flux:heading size="lg">Pengajuan Menunggu Pemeriksaan Anda</flux:heading>
+            <flux:link :href="route('approvals.index')" wire:navigate class="text-sm">
+                Buka Approval Inbox →
+            </flux:link>
+        </div>
+
+        <div class="space-y-3">
+            @forelse($this->pendingRequests as $request)
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <flux:link :href="route('approvals.show', $request)" wire:navigate class="text-sm font-medium">
+                            {{ $request->request_number }} — {{ $request->position_name }}
+                        </flux:link>
+                        <div class="text-xs text-zinc-500">
+                            {{ $request->division?->name }} · {{ $request->requester?->name }} · {{ $request->quantity }} orang
+                        </div>
+                    </div>
+                    <flux:button size="xs" variant="primary" :href="route('approvals.show', $request)" wire:navigate>
+                        Tinjau
+                    </flux:button>
+                </div>
+            @empty
+                <div class="text-sm text-zinc-400 py-4 text-center">
+                    Tidak ada pengajuan menunggu pemeriksaan.
+                </div>
+            @endforelse
+        </div>
+    </div>
+
+    {{-- ── Coming soon modules ────────────────────────────────────────────── --}}
     <div class="grid gap-4 sm:grid-cols-3">
         @foreach([
-            ['icon' => 'document-text', 'label' => 'Review Pengajuan', 'color' => 'blue'],
-            ['icon' => 'briefcase',     'label' => 'Kelola Lowongan',   'color' => 'green'],
-            ['icon' => 'chart-bar',     'label' => 'Seleksi AHP-TOPSIS','color' => 'purple'],
+            ['icon' => 'briefcase',  'label' => 'Kelola Lowongan'],
+            ['icon' => 'user-group','label' => 'Kelola Kandidat'],
+            ['icon' => 'chart-bar', 'label' => 'Seleksi AHP-TOPSIS'],
         ] as $item)
             <div class="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-6 text-center dark:border-zinc-600 dark:bg-zinc-800/50">
                 <flux:icon :name="$item['icon']" class="mx-auto mb-2 size-8 text-zinc-300 dark:text-zinc-600" />
@@ -38,4 +75,3 @@
         @endforeach
     </div>
 </div>
-

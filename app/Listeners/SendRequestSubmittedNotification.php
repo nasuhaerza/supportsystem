@@ -12,9 +12,12 @@ class SendRequestSubmittedNotification
 
     public function handle(ManpowerRequestSubmitted $event): void
     {
+        $request = $event->request;
+        $role = $request->currentApproverRole() ?? 'sdm';
+
         $this->notificationService->notifyRole(
-            'sdm',
-            new ApprovalRequiredNotification($event->request)
+            $role,
+            new ApprovalRequiredNotification($request)
         );
     }
 }

@@ -8,14 +8,16 @@ enum EmploymentType: string
     case PartTime = 'part_time';
     case Contract = 'contract';
     case Internship = 'internship';
+    case Other = 'other';
 
     public function label(): string
     {
         return match ($this) {
-            self::FullTime => 'Full Time',
+            self::FullTime => 'Permanent (Full Time)',
             self::PartTime => 'Part Time',
             self::Contract => 'Contract',
             self::Internship => 'Internship',
+            self::Other => 'Other',
         };
     }
 }

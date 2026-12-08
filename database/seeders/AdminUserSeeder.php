@@ -29,6 +29,6 @@ class AdminUserSeeder extends Seeder
             ]);
         }
 
-        $this->command->info('Admin user ready: admin@spksdm.test / password');
+        $this->command?->info('Admin user ready: admin@spksdm.test / password');
     }
 }

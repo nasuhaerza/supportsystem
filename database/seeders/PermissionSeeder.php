@@ -38,12 +38,14 @@ class PermissionSeeder extends Seeder
             ['name' => 'request.edit',   'display_name' => 'Edit Requests',   'module' => 'request'],
             ['name' => 'request.delete', 'display_name' => 'Delete Requests', 'module' => 'request'],
             ['name' => 'request.submit', 'display_name' => 'Submit Requests', 'module' => 'request'],
+            ['name' => 'request.cancel', 'display_name' => 'Cancel Requests', 'module' => 'request'],
 
             // Approval
             ['name' => 'approval.sdm',      'display_name' => 'Approve as SDM',      'module' => 'approval'],
             ['name' => 'approval.finance',   'display_name' => 'Approve as Finance',  'module' => 'approval'],
             ['name' => 'approval.pimpinan',  'display_name' => 'Approve as Pimpinan', 'module' => 'approval'],
             ['name' => 'approval.view',      'display_name' => 'View Approvals',      'module' => 'approval'],
+            ['name' => 'approval.history',   'display_name' => 'View Approval History', 'module' => 'approval'],
 
             // Vacancy
             ['name' => 'vacancy.view',   'display_name' => 'View Vacancies',   'module' => 'vacancy'],

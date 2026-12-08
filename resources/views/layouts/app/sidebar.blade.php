@@ -60,10 +60,17 @@
                             wire:navigate>
                             Dashboard
                         </flux:sidebar.item>
-                        {{-- Modul lanjutan ditambah di Increment 2-4 --}}
-                        <flux:sidebar.item icon="document-text" disabled>
-                            Pengajuan SDM
-                            <flux:badge size="sm" variant="pill" class="ml-auto">Segera</flux:badge>
+                        <flux:sidebar.item icon="clipboard-document-check"
+                            :href="route('approvals.index')"
+                            :current="request()->routeIs('approvals.*')"
+                            wire:navigate>
+                            Approval Inbox
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="document-text"
+                            :href="route('requests.index')"
+                            :current="request()->routeIs('requests.*')"
+                            wire:navigate>
+                            Semua Pengajuan
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="briefcase" disabled>
                             Lowongan
@@ -89,9 +96,17 @@
                             wire:navigate>
                             Dashboard
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="check-circle" disabled>
-                            Approval Anggaran
-                            <flux:badge size="sm" variant="pill" class="ml-auto">Segera</flux:badge>
+                        <flux:sidebar.item icon="clipboard-document-check"
+                            :href="route('approvals.index')"
+                            :current="request()->routeIs('approvals.*')"
+                            wire:navigate>
+                            Approval Inbox
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="document-text"
+                            :href="route('requests.index')"
+                            :current="request()->routeIs('requests.*')"
+                            wire:navigate>
+                            Pengajuan
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
@@ -105,9 +120,17 @@
                             wire:navigate>
                             Dashboard
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="check-badge" disabled>
-                            Keputusan Akhir
-                            <flux:badge size="sm" variant="pill" class="ml-auto">Segera</flux:badge>
+                        <flux:sidebar.item icon="clipboard-document-check"
+                            :href="route('approvals.index')"
+                            :current="request()->routeIs('approvals.*')"
+                            wire:navigate>
+                            Approval Inbox
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="document-text"
+                            :href="route('requests.index')"
+                            :current="request()->routeIs('requests.*')"
+                            wire:navigate>
+                            Pengajuan
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
@@ -121,9 +144,17 @@
                             wire:navigate>
                             Dashboard
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="plus-circle" disabled>
-                            Ajukan Kebutuhan SDM
-                            <flux:badge size="sm" variant="pill" class="ml-auto">Segera</flux:badge>
+                        <flux:sidebar.item icon="document-text"
+                            :href="route('requests.index')"
+                            :current="request()->routeIs('requests.index')"
+                            wire:navigate>
+                            Pengajuan Saya
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="plus-circle"
+                            :href="route('requests.create')"
+                            :current="request()->routeIs('requests.create')"
+                            wire:navigate>
+                            Buat Pengajuan
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif

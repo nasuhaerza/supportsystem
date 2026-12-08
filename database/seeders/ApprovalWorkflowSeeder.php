@@ -44,6 +44,6 @@ class ApprovalWorkflowSeeder extends Seeder
             );
         }
 
-        $this->command->info('Approval workflow seeded: '.$workflow->name);
+        $this->command?->info('Approval workflow seeded: '.$workflow->name);
     }
 }

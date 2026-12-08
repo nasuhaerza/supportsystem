@@ -3,8 +3,8 @@
 namespace App\Listeners;
 
 use App\Enums\ApprovalDecision;
-use App\Enums\RequestStatus;
 use App\Events\ApprovalDecisionRecorded;
+use App\Models\User;
 use App\Notifications\ApprovalDecisionNotification;
 use App\Notifications\ApprovalRequiredNotification;
 use App\Services\NotificationService;
@@ -15,27 +15,22 @@ class SendApprovalDecisionNotification
 
     public function handle(ApprovalDecisionRecorded $event): void
     {
-        $request = $event->request->fresh();
+        $request = $event->request->fresh(['division', 'requester']);
         $record = $event->record;
-        $requester = $request->requester;
 
         // Notify the requester of the decision
-        if ($requester instanceof \App\Models\User) {
+        if ($request->requester instanceof User) {
             $this->notificationService->notifyUser(
-                $requester,
+                $request->requester,
                 new ApprovalDecisionNotification($request, $record)
             );
         }
 
-        // Notify the next approver if approved
+        // Notify the next approver when the request advances
         if ($record->decision === ApprovalDecision::Approved) {
-            $nextRole = match ($request->status) {
-                RequestStatus::FinanceApproved => 'finance',
-                RequestStatus::UnderPimpinanReview => 'pimpinan',
-                default => null,
-            };
+            $nextRole = $request->currentApproverRole();
 
-            if ($nextRole) {
+            if ($nextRole !== null) {
                 $this->notificationService->notifyRole(
                     $nextRole,
                     new ApprovalRequiredNotification($request)

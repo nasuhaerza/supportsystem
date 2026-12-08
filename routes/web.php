@@ -6,11 +6,16 @@ use App\Livewire\Admin\AuditLogViewer;
 use App\Livewire\Admin\DivisionManagement;
 use App\Livewire\Admin\RoleManagement;
 use App\Livewire\Admin\UserManagement;
+use App\Livewire\Approval\ApprovalInbox;
+use App\Livewire\Approval\ApprovalShow;
 use App\Livewire\Dashboard\AdminDashboard;
 use App\Livewire\Dashboard\FinanceDashboard;
 use App\Livewire\Dashboard\PimpinanDashboard;
 use App\Livewire\Dashboard\RequesterDashboard;
 use App\Livewire\Dashboard\SdmDashboard;
+use App\Livewire\ManpowerRequest\RequestForm;
+use App\Livewire\ManpowerRequest\RequestList;
+use App\Livewire\ManpowerRequest\RequestShow;
 use Illuminate\Support\Facades\Route;
 
 // ── Public ────────────────────────────────────────────────────────────
@@ -78,6 +83,26 @@ Route::middleware(['auth', 'verified', 'role:requester,admin'])
     ->name('requester.')
     ->group(function () {
         Route::get('dashboard', RequesterDashboard::class)->name('requester-dashboard');
+    });
+
+// ── Manpower Requests ─────────────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:requester,sdm,finance,pimpinan,admin'])
+    ->prefix('requests')
+    ->name('requests.')
+    ->group(function () {
+        Route::get('/', RequestList::class)->name('index');
+        Route::get('/create', RequestForm::class)->middleware('role:requester,admin')->name('create');
+        Route::get('/{manpowerRequest}/edit', RequestForm::class)->name('edit');
+        Route::get('/{manpowerRequest}', RequestShow::class)->name('show');
+    });
+
+// ── Approval Workflow ─────────────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:sdm,finance,pimpinan,admin'])
+    ->prefix('approvals')
+    ->name('approvals.')
+    ->group(function () {
+        Route::get('/', ApprovalInbox::class)->name('index');
+        Route::get('/{manpowerRequest}', ApprovalShow::class)->name('show');
     });
 
 // ── Document download (private) ───────────────────────────────────────

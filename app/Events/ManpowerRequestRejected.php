@@ -10,5 +10,8 @@ class ManpowerRequestRejected
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(public readonly ManpowerRequest $request) {}
+    public function __construct(
+        public readonly ManpowerRequest $request,
+        public readonly ?string $reason = null
+    ) {}
 }

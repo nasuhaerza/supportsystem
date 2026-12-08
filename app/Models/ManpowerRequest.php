@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\EducationLevel;
 use App\Enums\EmploymentType;
+use App\Enums\JobCategory;
 use App\Enums\RequestStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,19 +18,27 @@ class ManpowerRequest extends Model
 
     protected $fillable = [
         'request_number', 'division_id', 'requested_by',
-        'position_name', 'employment_type', 'quantity',
-        'reason', 'estimated_budget', 'target_start_date',
+        'title', 'position_name', 'job_category', 'employment_type',
+        'quantity', 'work_location', 'reason', 'job_description',
+        'required_education_level', 'required_experience_years', 'required_skills',
+        'estimated_salary', 'estimated_budget', 'target_start_date',
         'status', 'current_approval_step',
-        'rejection_reason', 'submitted_at',
+        'rejection_reason', 'submitted_at', 'resubmitted_at', 'cancelled_at',
     ];
 
     protected $casts = [
+        'job_category' => JobCategory::class,
         'employment_type' => EmploymentType::class,
+        'required_education_level' => EducationLevel::class,
         'status' => RequestStatus::class,
+        'estimated_salary' => 'decimal:2',
         'estimated_budget' => 'decimal:2',
         'target_start_date' => 'date',
         'submitted_at' => 'datetime',
+        'resubmitted_at' => 'datetime',
+        'cancelled_at' => 'datetime',
         'quantity' => 'integer',
+        'required_experience_years' => 'integer',
         'current_approval_step' => 'integer',
     ];
 
@@ -47,6 +57,20 @@ class ManpowerRequest extends Model
     public function requirements(): HasMany
     {
         return $this->hasMany(RequestRequirement::class)->orderBy('sort_order');
+    }
+
+    public function mandatoryRequirements(): HasMany
+    {
+        return $this->hasMany(RequestRequirement::class)
+            ->where('is_mandatory', true)
+            ->orderBy('sort_order');
+    }
+
+    public function additionalRequirements(): HasMany
+    {
+        return $this->hasMany(RequestRequirement::class)
+            ->where('is_mandatory', false)
+            ->orderBy('sort_order');
     }
 
     public function approvalRecords(): HasMany
@@ -69,5 +93,31 @@ class ManpowerRequest extends Model
     public function isFullyApproved(): bool
     {
         return $this->status === RequestStatus::FullyApproved;
+    }
+
+    public function isPendingApproval(): bool
+    {
+        return $this->status->isPending();
+    }
+
+    /** The role name responsible for the current pending step (null if not pending). */
+    public function currentApproverRole(): ?string
+    {
+        return match ($this->status) {
+            RequestStatus::Submitted, RequestStatus::UnderSdmReview => 'sdm',
+            RequestStatus::UnderFinanceReview => 'finance',
+            RequestStatus::UnderPimpinanReview => 'pimpinan',
+            default => null,
+        };
+    }
+
+    /** Estimated total = salary per person × quantity (when both present). */
+    public function computedTotalBudget(): ?string
+    {
+        if ($this->estimated_salary === null) {
+            return $this->estimated_budget;
+        }
+
+        return number_format((float) $this->estimated_salary * $this->quantity, 2, '.', '');
     }
 }

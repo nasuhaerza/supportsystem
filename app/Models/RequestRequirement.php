@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RequirementType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,6 +14,7 @@ class RequestRequirement extends Model
     ];
 
     protected $casts = [
+        'requirement_type' => RequirementType::class,
         'is_mandatory' => 'boolean',
         'sort_order' => 'integer',
     ];

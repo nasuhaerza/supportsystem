@@ -4,6 +4,58 @@
         <flux:subheading>Selamat datang, {{ auth()->user()->name }}.</flux:subheading>
     </div>
 
+    <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:icon name="clock" class="size-5 mb-2 text-yellow-500" />
+            <div class="text-2xl font-bold">{{ $this->stats['pending_pimpinan'] }}</div>
+            <div class="text-xs text-zinc-500">Menunggu Keputusan Anda</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:icon name="clipboard-document-check" class="size-5 mb-2 text-blue-500" />
+            <div class="text-2xl font-bold">{{ $this->stats['decided'] }}</div>
+            <div class="text-xs text-zinc-500">Keputusan Telah Anda Berikan</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+            <flux:icon name="check-circle" class="size-5 mb-2 text-green-500" />
+            <div class="text-2xl font-bold">{{ $this->stats['fully_approved'] }}</div>
+            <div class="text-xs text-zinc-500">Pengajuan Disetujui</div>
+        </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
+        <div class="mb-4 flex items-center justify-between">
+            <flux:heading size="lg">Pengajuan Menunggu Keputusan Anda</flux:heading>
+            <flux:link :href="route('approvals.index')" wire:navigate class="text-sm">
+                Buka Approval Inbox →
+            </flux:link>
+        </div>
+
+        <div class="space-y-3">
+            @forelse($this->pendingRequests as $request)
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <flux:link :href="route('approvals.show', $request)" wire:navigate class="text-sm font-medium">
+                            {{ $request->request_number }} — {{ $request->position_name }}
+                        </flux:link>
+                        <div class="text-xs text-zinc-500">
+                            {{ $request->division?->name }} · {{ $request->quantity }} orang
+                            @if($request->estimated_budget)
+                                · Est. Rp {{ number_format((float) $request->estimated_budget, 0, ',', '.') }}
+                            @endif
+                        </div>
+                    </div>
+                    <flux:button size="xs" variant="primary" :href="route('approvals.show', $request)" wire:navigate>
+                        Putuskan
+                    </flux:button>
+                </div>
+            @empty
+                <div class="text-sm text-zinc-400 py-4 text-center">
+                    Tidak ada pengajuan menunggu keputusan Anda.
+                </div>
+            @endforelse
+        </div>
+    </div>
+
     <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
         <div class="flex items-center gap-4">
             <flux:avatar :name="auth()->user()->name" :initials="auth()->user()->initials()" size="lg" />
@@ -18,11 +70,4 @@
             </div>
         </div>
     </div>
-
-    <div class="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-10 text-center dark:border-zinc-600 dark:bg-zinc-800/50">
-        <flux:icon name="check-badge" class="mx-auto mb-3 size-12 text-zinc-300 dark:text-zinc-600" />
-        <flux:heading size="lg" class="mb-1">Keputusan Akhir Pengajuan</flux:heading>
-        <flux:subheading>Pengajuan yang memerlukan keputusan akhir Anda akan muncul di sini setelah modul persetujuan tersedia.</flux:subheading>
-    </div>
 </div>
-
