@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('candidates', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('job_vacancy_id')->constrained()->cascadeOnDelete();
+            // Profile fields — no direct vacancy FK here; linked via candidate_applications
             $table->string('full_name', 255);
             $table->string('email', 255)->index();
             $table->string('phone', 30)->nullable();
@@ -23,18 +23,16 @@ return new class extends Migration
             $table->year('graduation_year')->nullable();
             $table->decimal('gpa', 4, 2)->nullable();
             $table->unsignedTinyInteger('years_of_experience')->nullable();
+            $table->text('experience_summary')->nullable();
+            $table->text('skills')->nullable();
             $table->enum('current_employment_status', [
                 'employed', 'unemployed', 'freelance',
             ])->nullable();
-            $table->enum('status', [
-                'active', 'withdrawn', 'disqualified', 'accepted', 'rejected',
-            ])->default('active')->index();
             $table->text('notes')->nullable();
+            $table->foreignId('created_by')->constrained('users')->restrictOnDelete();
             $table->timestamp('registered_at')->useCurrent();
             $table->timestamps();
             $table->softDeletes();
-
-            $table->index('job_vacancy_id');
         });
     }
 

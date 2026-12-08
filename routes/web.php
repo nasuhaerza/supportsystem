@@ -8,6 +8,10 @@ use App\Livewire\Admin\RoleManagement;
 use App\Livewire\Admin\UserManagement;
 use App\Livewire\Approval\ApprovalInbox;
 use App\Livewire\Approval\ApprovalShow;
+use App\Livewire\Candidate\CandidateCreate;
+use App\Livewire\Candidate\CandidateEdit;
+use App\Livewire\Candidate\CandidateIndex;
+use App\Livewire\Candidate\CandidateShow;
 use App\Livewire\Dashboard\AdminDashboard;
 use App\Livewire\Dashboard\FinanceDashboard;
 use App\Livewire\Dashboard\PimpinanDashboard;
@@ -16,6 +20,10 @@ use App\Livewire\Dashboard\SdmDashboard;
 use App\Livewire\ManpowerRequest\RequestForm;
 use App\Livewire\ManpowerRequest\RequestList;
 use App\Livewire\ManpowerRequest\RequestShow;
+use App\Livewire\Vacancy\VacancyCreate;
+use App\Livewire\Vacancy\VacancyEdit;
+use App\Livewire\Vacancy\VacancyIndex;
+use App\Livewire\Vacancy\VacancyShow;
 use Illuminate\Support\Facades\Route;
 
 // ── Public ────────────────────────────────────────────────────────────
@@ -103,6 +111,28 @@ Route::middleware(['auth', 'verified', 'role:sdm,finance,pimpinan,admin'])
     ->group(function () {
         Route::get('/', ApprovalInbox::class)->name('index');
         Route::get('/{manpowerRequest}', ApprovalShow::class)->name('show');
+    });
+
+// ── Vacancies (Recruitment) ───────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:sdm,admin'])
+    ->prefix('vacancies')
+    ->name('vacancies.')
+    ->group(function () {
+        Route::get('/', VacancyIndex::class)->name('index');
+        Route::get('/create/{manpowerRequest}', VacancyCreate::class)->name('create');
+        Route::get('/{vacancy}/edit', VacancyEdit::class)->name('edit');
+        Route::get('/{vacancy}', VacancyShow::class)->name('show');
+    });
+
+// ── Candidates (SDM only) ─────────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:sdm,admin'])
+    ->prefix('candidates')
+    ->name('candidates.')
+    ->group(function () {
+        Route::get('/', CandidateIndex::class)->name('index');
+        Route::get('/create', CandidateCreate::class)->name('create');
+        Route::get('/{candidate}/edit', CandidateEdit::class)->name('edit');
+        Route::get('/{candidate}', CandidateShow::class)->name('show');
     });
 
 // ── Document download (private) ───────────────────────────────────────

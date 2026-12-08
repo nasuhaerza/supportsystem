@@ -11,8 +11,13 @@ return new class extends Migration
         Schema::create('candidate_documents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('candidate_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('application_id')
+                ->nullable()
+                ->constrained('candidate_applications')
+                ->nullOnDelete();
             $table->enum('document_type', [
-                'cv', 'transcript', 'diploma', 'certificate', 'portfolio', 'other',
+                'cv', 'cover_letter', 'transcript', 'diploma',
+                'certificate', 'portfolio', 'other',
             ]);
             $table->string('file_name', 255);
             $table->string('file_path', 500);
@@ -23,7 +28,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index('candidate_id');
-            $table->index('uploaded_by');
+            $table->index('application_id');
         });
     }
 

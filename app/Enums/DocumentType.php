@@ -5,6 +5,7 @@ namespace App\Enums;
 enum DocumentType: string
 {
     case CV = 'cv';
+    case CoverLetter = 'cover_letter';
     case Transcript = 'transcript';
     case Diploma = 'diploma';
     case Certificate = 'certificate';
@@ -15,11 +16,18 @@ enum DocumentType: string
     {
         return match ($this) {
             self::CV => 'Curriculum Vitae',
-            self::Transcript => 'Academic Transcript',
-            self::Diploma => 'Diploma / Ijazah',
-            self::Certificate => 'Certificate',
-            self::Portfolio => 'Portfolio',
-            self::Other => 'Other',
+            self::CoverLetter => 'Surat Lamaran',
+            self::Transcript => 'Transkrip Nilai',
+            self::Diploma => 'Ijazah / Diploma',
+            self::Certificate => 'Sertifikat',
+            self::Portfolio => 'Portofolio',
+            self::Other => 'Lainnya',
         };
+    }
+
+    /** @return array<string> */
+    public static function values(): array
+    {
+        return array_column(self::cases(), 'value');
     }
 }

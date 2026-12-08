@@ -10,6 +10,7 @@ use App\Models\ManpowerRequest;
 use App\Models\TopsisResult;
 use App\Observers\ApprovalRecordObserver;
 use App\Observers\CandidateObserver;
+use App\Observers\JobVacancyObserver;
 use App\Observers\ManpowerRequestObserver;
 use App\Policies\ApprovalRecordPolicy;
 use App\Policies\CandidatePolicy;
@@ -45,9 +46,7 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
-
         DB::prohibitDestructiveCommands(app()->isProduction());
-
         Password::defaults(fn (): ?Password => app()->isProduction()
             ? Password::min(12)->mixedCase()->letters()->numbers()->symbols()->uncompromised()
             : null
@@ -59,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
         ManpowerRequest::observe(ManpowerRequestObserver::class);
         Candidate::observe(CandidateObserver::class);
         ApprovalRecord::observe(ApprovalRecordObserver::class);
+        JobVacancy::observe(JobVacancyObserver::class);
     }
 
     protected function registerPolicies(): void

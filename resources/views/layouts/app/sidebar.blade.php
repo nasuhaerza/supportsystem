@@ -72,13 +72,17 @@
                             wire:navigate>
                             Semua Pengajuan
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="briefcase" disabled>
+                        <flux:sidebar.item icon="briefcase"
+                            :href="route('vacancies.index')"
+                            :current="request()->routeIs('vacancies.*')"
+                            wire:navigate>
                             Lowongan
-                            <flux:badge size="sm" variant="pill" class="ml-auto">Segera</flux:badge>
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="user-group" disabled>
+                        <flux:sidebar.item icon="user-group"
+                            :href="route('candidates.index')"
+                            :current="request()->routeIs('candidates.*')"
+                            wire:navigate>
                             Kandidat
-                            <flux:badge size="sm" variant="pill" class="ml-auto">Segera</flux:badge>
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="chart-bar" disabled>
                             Seleksi AHP-TOPSIS

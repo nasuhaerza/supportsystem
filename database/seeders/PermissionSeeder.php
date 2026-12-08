@@ -48,19 +48,24 @@ class PermissionSeeder extends Seeder
             ['name' => 'approval.history',   'display_name' => 'View Approval History', 'module' => 'approval'],
 
             // Vacancy
-            ['name' => 'vacancy.view',   'display_name' => 'View Vacancies',   'module' => 'vacancy'],
-            ['name' => 'vacancy.create', 'display_name' => 'Create Vacancies', 'module' => 'vacancy'],
-            ['name' => 'vacancy.edit',   'display_name' => 'Edit Vacancies',   'module' => 'vacancy'],
-            ['name' => 'vacancy.delete', 'display_name' => 'Delete Vacancies', 'module' => 'vacancy'],
+            ['name' => 'vacancy.view',    'display_name' => 'View Vacancies',    'module' => 'vacancy'],
+            ['name' => 'vacancy.create',  'display_name' => 'Create Vacancies',  'module' => 'vacancy'],
+            ['name' => 'vacancy.update',  'display_name' => 'Update Vacancies',  'module' => 'vacancy'],
+            ['name' => 'vacancy.publish', 'display_name' => 'Publish Vacancies', 'module' => 'vacancy'],
+            ['name' => 'vacancy.close',   'display_name' => 'Close Vacancies',   'module' => 'vacancy'],
+            ['name' => 'vacancy.cancel',  'display_name' => 'Cancel Vacancies',  'module' => 'vacancy'],
+            ['name' => 'vacancy.delete',  'display_name' => 'Delete Vacancies',  'module' => 'vacancy'],
 
             // Candidate
-            ['name' => 'candidate.view',   'display_name' => 'View Candidates',           'module' => 'candidate'],
-            ['name' => 'candidate.create', 'display_name' => 'Create Candidates',         'module' => 'candidate'],
-            ['name' => 'candidate.edit',   'display_name' => 'Edit Candidates',           'module' => 'candidate'],
-            ['name' => 'candidate.delete', 'display_name' => 'Delete Candidates',         'module' => 'candidate'],
-            ['name' => 'candidate.documents.view',   'display_name' => 'View Documents',   'module' => 'candidate'],
-            ['name' => 'candidate.documents.upload', 'display_name' => 'Upload Documents', 'module' => 'candidate'],
-            ['name' => 'candidate.documents.delete', 'display_name' => 'Delete Documents', 'module' => 'candidate'],
+            ['name' => 'candidate.view',            'display_name' => 'View Candidates',           'module' => 'candidate'],
+            ['name' => 'candidate.create',          'display_name' => 'Create Candidates',         'module' => 'candidate'],
+            ['name' => 'candidate.update',          'display_name' => 'Update Candidates',         'module' => 'candidate'],
+            ['name' => 'candidate.archive',         'display_name' => 'Archive Candidates',        'module' => 'candidate'],
+            ['name' => 'candidate.change-status',   'display_name' => 'Change Candidate Status',   'module' => 'candidate'],
+            ['name' => 'candidate.upload-document', 'display_name' => 'Upload Candidate Documents', 'module' => 'candidate'],
+            ['name' => 'candidate.download-document', 'display_name' => 'Download Candidate Documents', 'module' => 'candidate'],
+            ['name' => 'candidate.delete-document', 'display_name' => 'Delete Candidate Documents', 'module' => 'candidate'],
+            ['name' => 'candidate.delete',          'display_name' => 'Delete Candidates',         'module' => 'candidate'],
 
             // Criteria & SPK
             ['name' => 'criteria.view',   'display_name' => 'View Criteria',   'module' => 'criteria'],
@@ -89,24 +94,27 @@ class PermissionSeeder extends Seeder
     private function assignRolePermissions(): void
     {
         $map = [
-            'admin' => Permission::pluck('id')->toArray(), // all permissions
+            'admin' => Permission::pluck('id')->toArray(),
 
-            'sdm' => Permission::whereIn('module', [
-                'request', 'approval', 'vacancy', 'candidate', 'criteria', 'spk', 'report',
-            ])->orWhere('name', 'division.view')
-                ->pluck('id')->toArray(),
+            'sdm' => Permission::where(function ($q) {
+                $q->whereIn('module', [
+                    'request', 'approval', 'vacancy', 'candidate', 'criteria', 'spk', 'report',
+                ])->orWhere('name', 'division.view');
+            })->pluck('id')->toArray(),
 
             'finance' => Permission::whereIn('name', [
                 'request.view', 'approval.finance', 'approval.view', 'report.view',
+                'vacancy.view',
             ])->pluck('id')->toArray(),
 
             'pimpinan' => Permission::whereIn('name', [
                 'request.view', 'approval.pimpinan', 'approval.view', 'report.view',
+                'vacancy.view',
             ])->pluck('id')->toArray(),
 
             'requester' => Permission::whereIn('name', [
                 'request.view', 'request.create', 'request.edit', 'request.submit',
-                'approval.view',
+                'request.cancel', 'approval.view', 'vacancy.view',
             ])->pluck('id')->toArray(),
         ];
 
