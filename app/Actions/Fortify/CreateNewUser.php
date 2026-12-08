@@ -24,10 +24,12 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
+        // Users register without a role — Administrator assigns role and division
         return User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
+            'is_active' => true,
         ]);
     }
 }

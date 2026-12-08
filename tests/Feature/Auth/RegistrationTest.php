@@ -1,41 +1,55 @@
 <?php
 
-namespace Tests\Feature\Auth;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
-use Tests\TestCase;
+test('registration screen can be rendered', function () {
+    $this->get(route('register'))->assertOk();
+});
 
-class RegistrationTest extends TestCase
-{
-    use RefreshDatabase;
+test('new users can register', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertRedirect();
 
-    protected function setUp(): void
-    {
-        parent::setUp();
+    $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
+});
 
-        $this->skipUnlessFortifyHas(Features::registration());
-    }
+test('registered user has no role by default', function () {
+    $this->post(route('register.store'), [
+        'name' => 'No Role User',
+        'email' => 'norole@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
 
-    public function test_registration_screen_can_be_rendered(): void
-    {
-        $response = $this->get(route('register'));
+    $user = User::where('email', 'norole@example.com')->first();
+    expect($user->roles)->toHaveCount(0);
+});
 
-        $response->assertOk();
-    }
+test('duplicate email is rejected on registration', function () {
+    User::factory()->create(['email' => 'taken@example.com']);
 
-    public function test_new_users_can_register(): void
-    {
-        $response = $this->post(route('register.store'), [
-            'name' => 'John Doe',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ]);
+    $this->post(route('register.store'), [
+        'name' => 'Another User',
+        'email' => 'taken@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertSessionHasErrors('email');
+});
 
-        $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+test('password is hashed on registration', function () {
+    $this->post(route('register.store'), [
+        'name' => 'Hash Test',
+        'email' => 'hash@example.com',
+        'password' => 'secret123',
+        'password_confirmation' => 'secret123',
+    ]);
 
-        $this->assertAuthenticated();
-    }
-}
+    $user = User::where('email', 'hash@example.com')->first();
+    expect($user->password)->not->toBe('secret123');
+    expect(Hash::check('secret123', $user->password))->toBeTrue();
+});

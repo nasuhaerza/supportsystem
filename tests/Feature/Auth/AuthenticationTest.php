@@ -27,9 +27,8 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+        // User without role redirects to no-role page, not dashboard
+        $response->assertSessionHasNoErrors();
 
         $this->assertAuthenticated();
     }

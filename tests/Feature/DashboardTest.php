@@ -18,10 +18,12 @@ class DashboardTest extends TestCase
 
     public function test_authenticated_users_can_visit_the_dashboard(): void
     {
+        // Dashboard now redirects to role-based dashboard
+        // User without role goes to no-role page (302 redirect), not 200
         $user = User::factory()->create();
         $this->actingAs($user);
 
         $response = $this->get(route('dashboard'));
-        $response->assertOk();
+        $response->assertRedirect(route('no-role'));
     }
 }

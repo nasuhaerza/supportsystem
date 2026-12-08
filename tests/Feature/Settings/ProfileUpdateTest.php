@@ -105,7 +105,8 @@ class ProfileUpdateTest extends TestCase
             ->assertHasNoErrors()
             ->assertRedirect('/');
 
-        $this->assertNull($user->fresh());
+        // User model uses soft deletes — record exists but deleted_at is set
+        $this->assertSoftDeleted('users', ['id' => $user->id]);
         $this->assertFalse(auth()->check());
     }
 
