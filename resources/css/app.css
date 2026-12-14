@@ -8,10 +8,53 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ── UNDIRA Design Tokens ──────────────────────────────────────────── */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Typography */
+    --font-sans: 'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
 
-    --color-zinc-50: #fafafa;
+    /* Primary Blue — UNDIRA brand */
+    --color-primary-50:  #eef5fb;
+    --color-primary-100: #d4e6f5;
+    --color-primary-200: #a9cde9;
+    --color-primary-300: #7eb4de;
+    --color-primary-400: #4d96ce;
+    --color-primary-500: #2878a8;
+    --color-primary-600: #1d5f91;
+    --color-primary-700: #164b7a;
+    --color-primary-800: #123b68;
+    --color-primary-900: #0d2d52;
+
+    /* Accent Green — UNDIRA secondary */
+    --color-accent-50:  #edf8f1;
+    --color-accent-100: #c8ecd5;
+    --color-accent-200: #93d9ae;
+    --color-accent-300: #5ec689;
+    --color-accent-400: #2eb365;
+    --color-accent-500: #2e9959;
+    --color-accent-600: #25834b;
+    --color-accent-700: #1c6c3c;
+    --color-accent-800: #14552e;
+    --color-accent-900: #0c3e20;
+
+    /* Neutral — application surfaces */
+    --color-surface:    #ffffff;
+    --color-background: #f6f8fb;
+    --color-border:     #e5eaf0;
+
+    /* Text */
+    --color-text-primary:   #243447;
+    --color-text-secondary: #66758a;
+    --color-text-muted:     #94a3b8;
+
+    /* Semantic */
+    --color-success: #2e9959;
+    --color-warning: #f59e0b;
+    --color-danger:  #dc2626;
+    --color-info:    #2878a8;
+
+    /* Zinc — keep for compatibility with Flux */
+    --color-zinc-50:  #fafafa;
     --color-zinc-100: #f5f5f5;
     --color-zinc-200: #e5e5e5;
     --color-zinc-300: #d4d4d4;
@@ -23,44 +66,143 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    /* Flux accent override → UNDIRA blue */
+    --color-accent:            var(--color-primary-700);
+    --color-accent-content:    var(--color-primary-700);
+    --color-accent-foreground: #ffffff;
+
+    /* Shadows */
+    --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+    --shadow-dropdown: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+
+    /* Radius */
+    --radius-card: 0.75rem;
+    --radius-badge: 9999px;
 }
 
+/* ── Light mode overrides ──────────────────────────────────────────── */
 @layer theme {
+    /* Light mode is default — remove forced dark */
+    html {
+        color-scheme: light;
+    }
+
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent:            #ffffff;
+        --color-accent-content:    #ffffff;
+        --color-accent-foreground: var(--color-primary-800);
     }
 }
 
+/* ── Base styles ───────────────────────────────────────────────────── */
 @layer base {
-
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-border, #e5eaf0);
+    }
+
+    body {
+        background-color: var(--color-background);
+        color: var(--color-text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        color: var(--color-text-primary);
+        font-weight: 600;
+        letter-spacing: -0.015em;
     }
 }
 
+/* ── Flux field overrides ──────────────────────────────────────────── */
 [data-flux-field]:not(ui-radio, ui-checkbox) {
-    @apply grid gap-2;
+    @apply grid gap-1.5;
 }
 
 [data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+    @apply !mb-0 !leading-tight text-sm font-medium text-[#243447];
 }
 
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
-    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+    @apply outline-hidden ring-2 ring-[#2878a8] ring-offset-2 ring-offset-white;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
+/* ── App Cards ─────────────────────────────────────────────────────── */
+.app-card {
+    @apply rounded-xl border border-[#e5eaf0] bg-white shadow-[0_1px_3px_0_rgb(0_0_0/0.06)];
+}
+
+/* ── Status Badges ─────────────────────────────────────────────────── */
+.badge-draft          { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-zinc-100 text-zinc-700; }
+.badge-pending        { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200; }
+.badge-approved       { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200; }
+.badge-rejected       { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200; }
+.badge-revision       { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-orange-50 text-orange-700 border border-orange-200; }
+.badge-cancelled      { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-zinc-100 text-zinc-500; }
+.badge-published      { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200; }
+.badge-closed         { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200; }
+.badge-info           { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-[#eaf3f9] text-[#1d5f91] border border-[#a9cde9]; }
+
+/* ── Sidebar UNDIRA theme ──────────────────────────────────────────── */
+/* Override Flux sidebar for UNDIRA blue brand */
+[data-flux-sidebar] {
+    --sidebar-bg: #123b68 !important;
+    --sidebar-border: #164b7a !important;
+}
+
+/* ── Page heading helpers ──────────────────────────────────────────── */
+.page-title {
+    @apply text-2xl font-semibold tracking-tight text-[#243447];
+}
+
+.page-subtitle {
+    @apply text-sm text-[#66758a] mt-0.5;
+}
+
+.section-title {
+    @apply text-base font-semibold text-[#243447];
+}
+
+/* ── Table improvements ────────────────────────────────────────────── */
+.app-table th {
+    @apply text-xs font-semibold uppercase tracking-wider text-[#66758a] bg-[#f6f8fb] px-4 py-3;
+}
+
+.app-table td {
+    @apply px-4 py-3 text-sm text-[#243447];
+}
+
+.app-table tr:hover td {
+    @apply bg-[#f6f8fb];
+}
+
+/* ── Approval timeline ─────────────────────────────────────────────── */
+.timeline-approved  { @apply bg-emerald-500; }
+.timeline-rejected  { @apply bg-red-500; }
+.timeline-revision  { @apply bg-orange-500; }
+.timeline-pending   { @apply bg-amber-400 animate-pulse; }
+.timeline-upcoming  { @apply bg-zinc-300; }
+
+/* ── Stat card ─────────────────────────────────────────────────────── */
+.stat-card {
+    @apply rounded-xl border border-[#e5eaf0] bg-white p-5 shadow-[0_1px_3px_0_rgb(0_0_0/0.06)];
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #a3a3a3; }
+
+/* ── Transition defaults ───────────────────────────────────────────── */
+a, button, [role="button"] {
+    transition-property: color, background-color, border-color, opacity, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
