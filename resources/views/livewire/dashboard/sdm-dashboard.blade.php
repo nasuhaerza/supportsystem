@@ -1,174 +1,122 @@
-<div class="space-y-6">
-    <div>
-        <flux:heading size="xl">Dashboard SDM</flux:heading>
-        <flux:subheading>Selamat datang, {{ auth()->user()->name }}.</flux:subheading>
+<div>
+    <x-page-header title="Dashboard SDM" description="Kelola pengajuan, lowongan, dan kandidat rekrutmen." />
+
+    {{-- ── Request + Vacancy + Candidate Stats Row ────────────────── --}}
+    <div class="grid gap-4 grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 mb-6">
+        <x-stat-card icon="clock"       :value="$this->stats['pending_sdm']"    label="Menunggu SDM"    color="amber"  :href="route('approvals.index')" />
+        <x-stat-card icon="check-circle" :value="$this->stats['fully_approved']" label="Disetujui"       color="green"  />
+        <x-stat-card icon="briefcase"   :value="$this->stats['active_vacancies']" label="Lowongan Aktif" color="blue"   :href="route('vacancies.index')" />
+        <x-stat-card icon="user-group"  :value="$this->stats['total_candidates']" label="Total Kandidat" color="indigo" :href="route('candidates.index')" />
+        <x-stat-card icon="document-magnifying-glass" :value="$this->stats['doc_review'] + $this->stats['incomplete_docs']" label="Review Dokumen" color="orange" />
+        <x-stat-card icon="chat-bubble-left-right" :value="$this->stats['interview']" label="Interview" color="purple" />
     </div>
 
-    {{-- ── Request Stats ────────────────────────────────────────────────── --}}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        @foreach([
-            ['icon' => 'clock',   'value' => $this->stats['pending_sdm'],    'label' => 'Menunggu Review SDM',  'color' => 'yellow'],
-            ['icon' => 'clipboard-document-check', 'value' => $this->stats['reviewed'], 'label' => 'Sudah Diperiksa', 'color' => 'blue'],
-            ['icon' => 'arrow-path', 'value' => $this->stats['needs_revision'], 'label' => 'Perlu Revisi', 'color' => 'orange'],
-            ['icon' => 'check-circle', 'value' => $this->stats['fully_approved'], 'label' => 'Disetujui', 'color' => 'green'],
-        ] as $s)
-            <div class="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900">
-                <flux:icon :name="$s['icon']" class="size-5 mb-2 text-{{ $s['color'] }}-500" />
-                <div class="text-2xl font-bold">{{ $s['value'] }}</div>
-                <div class="text-xs text-zinc-500">{{ $s['label'] }}</div>
-            </div>
-        @endforeach
-    </div>
-
-    {{-- ── Vacancy Stats ─────────────────────────────────────────────────── --}}
-    <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-        <div class="mb-4 flex items-center justify-between">
-            <flux:heading size="lg">Rekrutmen</flux:heading>
-            <flux:link :href="route('vacancies.index')" wire:navigate class="text-sm">Kelola Lowongan →</flux:link>
+    {{-- ── Candidate Funnel ─────────────────────────────────────────── --}}
+    <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-[#243447]">Funnel Kandidat</h3>
+            <a href="{{ route('candidates.index') }}" wire:navigate class="text-xs font-medium text-[#2878a8]">Kelola Kandidat →</a>
         </div>
-        <div class="grid gap-4 grid-cols-3 sm:grid-cols-6">
-            <div class="text-center">
-                <div class="text-2xl font-bold">{{ $this->stats['total_vacancies'] }}</div>
-                <div class="text-xs text-zinc-500">Total Lowongan</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-green-600">{{ $this->stats['active_vacancies'] }}</div>
-                <div class="text-xs text-zinc-500">Aktif</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-blue-600">{{ $this->stats['closed_vacancies'] }}</div>
-                <div class="text-xs text-zinc-500">Ditutup</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold">{{ $this->stats['total_candidates'] }}</div>
-                <div class="text-xs text-zinc-500">Kandidat</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-orange-600">{{ $this->stats['doc_review'] + $this->stats['incomplete_docs'] }}</div>
-                <div class="text-xs text-zinc-500">Review Dokumen</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-indigo-600">{{ $this->stats['interview'] }}</div>
-                <div class="text-xs text-zinc-500">Interview</div>
-            </div>
-        </div>
-    </div>
-
-    {{-- ── Candidate Status Summary ──────────────────────────────────────── --}}
-    <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-        <div class="mb-4 flex items-center justify-between">
-            <flux:heading size="lg">Status Kandidat</flux:heading>
-            <flux:link :href="route('candidates.index')" wire:navigate class="text-sm">Kelola Kandidat →</flux:link>
-        </div>
-        <div class="grid gap-4 grid-cols-2 sm:grid-cols-5">
-            <div class="text-center">
-                <div class="text-2xl font-bold text-blue-600">{{ $this->stats['admin_eligible'] }}</div>
-                <div class="text-xs text-zinc-500">Eligible Adm.</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-indigo-600">{{ $this->stats['interview'] }}</div>
-                <div class="text-xs text-zinc-500">Interview</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-green-600">{{ $this->stats['accepted'] }}</div>
-                <div class="text-xs text-zinc-500">Diterima</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-red-600">{{ $this->stats['rejected'] }}</div>
-                <div class="text-xs text-zinc-500">Ditolak</div>
-            </div>
-            <div class="text-center">
-                <div class="text-2xl font-bold text-orange-600">{{ $this->stats['incomplete_docs'] }}</div>
-                <div class="text-xs text-zinc-500">Dok. Kurang</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="grid gap-6 lg:grid-cols-2">
-        {{-- ── Pending approval queue ──────────────────────────────────────── --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-            <div class="mb-4 flex items-center justify-between">
-                <flux:heading size="lg">Pengajuan Menunggu Anda</flux:heading>
-                <flux:link :href="route('approvals.index')" wire:navigate class="text-sm">Approval Inbox →</flux:link>
-            </div>
-            <div class="space-y-3">
-                @forelse($this->pendingRequests as $request)
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <flux:link :href="route('approvals.show', $request)" wire:navigate class="text-sm font-medium">
-                                {{ $request->request_number }} — {{ $request->position_name }}
-                            </flux:link>
-                            <div class="text-xs text-zinc-500">
-                                {{ $request->division?->name }} · {{ $request->quantity }} orang
-                            </div>
-                        </div>
-                        <flux:button size="xs" variant="primary" :href="route('approvals.show', $request)" wire:navigate>
-                            Tinjau
-                        </flux:button>
-                    </div>
-                @empty
-                    <div class="text-sm text-zinc-400 py-4 text-center">Tidak ada pengajuan menunggu.</div>
-                @endforelse
-            </div>
-        </div>
-
-        {{-- ── Recent vacancies ───────────────────────────────────────────── --}}
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:heading size="lg" class="mb-4">Lowongan Terbaru</flux:heading>
-            <div class="space-y-3">
-                @forelse($this->recentVacancies as $vacancy)
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="min-w-0">
-                            <flux:link :href="route('vacancies.show', $vacancy)" wire:navigate class="text-sm font-medium">
-                                {{ $vacancy->vacancy_number }} — {{ Str::limit($vacancy->title, 30) }}
-                            </flux:link>
-                            <div class="text-xs text-zinc-500">
-                                {{ $vacancy->division?->name }} · {{ $vacancy->applications_count }} pelamar
-                            </div>
-                        </div>
-                        <span class="text-xs text-zinc-400">{{ $vacancy->status->label() }}</span>
-                    </div>
-                @empty
-                    <div class="text-sm text-zinc-400 py-4 text-center">Belum ada lowongan.</div>
-                @endforelse
-            </div>
-        </div>
-    </div>
-
-    {{-- ── Recent candidates ──────────────────────────────────────────────── --}}
-    <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-        <flux:heading size="lg" class="mb-4">Kandidat Terbaru</flux:heading>
-        <div class="space-y-3">
-            @forelse($this->recentCandidates as $candidate)
-                <div class="flex items-center justify-between gap-3">
-                    <div class="min-w-0 flex items-center gap-3">
-                        <flux:avatar :name="$candidate->full_name" size="sm" />
-                        <div>
-                            <flux:link :href="route('candidates.show', $candidate)" wire:navigate class="text-sm font-medium">
-                                {{ $candidate->full_name }}
-                            </flux:link>
-                            <div class="text-xs text-zinc-500">
-                                {{ $candidate->last_education?->label() ?? '—' }} · {{ $candidate->applications_count }} lamaran
-                            </div>
-                        </div>
-                    </div>
-                    <span class="text-xs text-zinc-400">{{ $candidate->registered_at->diffForHumans() }}</span>
-                </div>
-            @empty
-                <div class="text-sm text-zinc-400 py-4 text-center">Belum ada kandidat.</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+            @foreach([
+                ['label' => 'Eligible Adm.', 'value' => $this->stats['admin_eligible'], 'color' => 'text-[#2878a8]'],
+                ['label' => 'Interview',      'value' => $this->stats['interview'],      'color' => 'text-indigo-600'],
+                ['label' => 'Final Review',   'value' => 0,                              'color' => 'text-[#66758a]'],
+                ['label' => 'Diterima',       'value' => $this->stats['accepted'],       'color' => 'text-emerald-600'],
+                ['label' => 'Ditolak',        'value' => $this->stats['rejected'],       'color' => 'text-red-600'],
+            ] as $item)
                 <div class="text-center">
-                    <flux:button size="sm" variant="primary" icon="plus" :href="route('candidates.create')" wire:navigate>
-                        Tambah Kandidat
-                    </flux:button>
+                    <div class="text-2xl font-bold {{ $item['color'] }}">{{ $item['value'] }}</div>
+                    <div class="text-xs text-[#66758a] mt-0.5">{{ $item['label'] }}</div>
                 </div>
-            @endforelse
+            @endforeach
         </div>
     </div>
 
-    {{-- ── Coming soon: SPK module ────────────────────────────────────────── --}}
-    <div class="rounded-xl border border-dashed border-zinc-300 bg-zinc-50 p-6 text-center dark:border-zinc-600 dark:bg-zinc-800/50">
-        <flux:icon name="chart-bar" class="mx-auto mb-2 size-8 text-zinc-300 dark:text-zinc-600" />
-        <div class="font-medium text-sm">Modul Seleksi AHP-TOPSIS</div>
-        <flux:badge size="sm" variant="pill" class="mt-2">Segera — Increment 4</flux:badge>
+    <div class="grid gap-6 lg:grid-cols-3">
+        {{-- Pending Requests --}}
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-[#243447]">Pengajuan Menunggu</h3>
+                <a href="{{ route('approvals.index') }}" wire:navigate class="text-xs font-medium text-[#2878a8]">Inbox →</a>
+            </div>
+            <div class="space-y-2">
+                @forelse($this->pendingRequests as $request)
+                    <a href="{{ route('approvals.show', $request) }}" wire:navigate
+                       class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-[#f6f8fb] transition-colors">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-[#243447] truncate">{{ $request->position_name }}</p>
+                            <p class="text-xs text-[#66758a] truncate">{{ $request->division?->name }} · {{ $request->quantity }} orang</p>
+                        </div>
+                        <flux:icon name="chevron-right" class="size-4 text-[#94a3b8] shrink-0" />
+                    </a>
+                @empty
+                    <div class="flex flex-col items-center py-6 text-center">
+                        <flux:icon name="check-circle" class="size-8 text-[#e5eaf0] mb-2" />
+                        <p class="text-xs text-[#94a3b8]">Semua sudah diproses.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
+        {{-- Recent Vacancies --}}
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-[#243447]">Lowongan Terbaru</h3>
+                <a href="{{ route('vacancies.index') }}" wire:navigate class="text-xs font-medium text-[#2878a8]">Semua →</a>
+            </div>
+            <div class="space-y-2">
+                @forelse($this->recentVacancies as $vacancy)
+                    <a href="{{ route('vacancies.show', $vacancy) }}" wire:navigate
+                       class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-[#f6f8fb] transition-colors">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-[#243447] truncate">{{ Str::limit($vacancy->title, 28) }}</p>
+                            <p class="text-xs text-[#66758a]">{{ $vacancy->applications_count }} pelamar</p>
+                        </div>
+                        <x-status-badge :status="$vacancy->status" />
+                    </a>
+                @empty
+                    <div class="flex flex-col items-center py-6 text-center">
+                        <flux:icon name="briefcase" class="size-8 text-[#e5eaf0] mb-2" />
+                        <p class="text-xs text-[#94a3b8]">Belum ada lowongan.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+
+        {{-- Recent Candidates --}}
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-[#243447]">Kandidat Terbaru</h3>
+                <a href="{{ route('candidates.index') }}" wire:navigate class="text-xs font-medium text-[#2878a8]">Semua →</a>
+            </div>
+            <div class="space-y-2">
+                @forelse($this->recentCandidates as $candidate)
+                    <a href="{{ route('candidates.show', $candidate) }}" wire:navigate
+                       class="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-[#f6f8fb] transition-colors">
+                        <div class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#eaf3f9] text-[#2878a8] text-xs font-semibold">
+                            {{ Str::upper(Str::substr($candidate->full_name, 0, 1)) }}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-[#243447] truncate">{{ $candidate->full_name }}</p>
+                            <p class="text-xs text-[#66758a] truncate">{{ $candidate->last_education?->label() ?? '—' }} · {{ $candidate->applications_count }} lamaran</p>
+                        </div>
+                    </a>
+                @empty
+                    <div class="flex flex-col items-center py-6 text-center">
+                        <flux:icon name="user-group" class="size-8 text-[#e5eaf0] mb-2" />
+                        <p class="text-xs text-[#94a3b8]">Belum ada kandidat.</p>
+                        <a href="{{ route('candidates.create') }}" wire:navigate class="mt-2 text-xs font-medium text-[#2878a8]">Tambah →</a>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    {{-- Coming soon --}}
+    <div class="mt-6 rounded-xl border border-dashed border-[#a9cde9] bg-[#eaf3f9]/50 p-5 text-center">
+        <flux:icon name="chart-bar" class="size-8 text-[#a9cde9] mx-auto mb-2" />
+        <p class="text-sm font-medium text-[#1d5f91]">Modul Seleksi AHP-TOPSIS</p>
+        <p class="text-xs text-[#66758a] mt-0.5">Akan tersedia pada Increment 4</p>
     </div>
 </div>

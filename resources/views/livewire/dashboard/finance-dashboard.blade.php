@@ -1,76 +1,55 @@
-<div class="space-y-6">
-    <div>
-        <flux:heading size="xl">Dashboard Finance</flux:heading>
-        <flux:subheading>Selamat datang, {{ auth()->user()->name }}.</flux:subheading>
+<div>
+    <x-page-header title="Dashboard Finance" description="Pantau pengajuan yang memerlukan persetujuan anggaran." />
+
+    <div class="grid gap-4 sm:grid-cols-3 mb-6">
+        <x-stat-card icon="clock"              :value="$this->stats['pending_finance']" label="Menunggu Review"     color="amber" />
+        <x-stat-card icon="clipboard-document-check" :value="$this->stats['decided']"  label="Keputusan Diberikan" color="blue"  />
+        <x-stat-card icon="check-circle"       :value="$this->stats['fully_approved']" label="Disetujui Semua"      color="green" />
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:icon name="clock" class="size-5 mb-2 text-yellow-500" />
-            <div class="text-2xl font-bold">{{ $this->stats['pending_finance'] }}</div>
-            <div class="text-xs text-zinc-500">Pengajuan Menunggu Finance</div>
-        </div>
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:icon name="clipboard-document-check" class="size-5 mb-2 text-blue-500" />
-            <div class="text-2xl font-bold">{{ $this->stats['decided'] }}</div>
-            <div class="text-xs text-zinc-500">Keputusan Telah Anda Berikan</div>
-        </div>
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:icon name="check-circle" class="size-5 mb-2 text-green-500" />
-            <div class="text-2xl font-bold">{{ $this->stats['fully_approved'] }}</div>
-            <div class="text-xs text-zinc-500">Disetujui Semua Tahap</div>
-        </div>
-    </div>
-
-    {{-- ── Pending queue ──────────────────────────────────────────────────── --}}
-    <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-        <div class="mb-4 flex items-center justify-between">
-            <flux:heading size="lg">Pengajuan Menunggu Review Anggaran</flux:heading>
-            <flux:link :href="route('approvals.index')" wire:navigate class="text-sm">
-                Buka Approval Inbox →
-            </flux:link>
+    <div class="grid gap-6 lg:grid-cols-3">
+        {{-- Profile --}}
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <h3 class="text-sm font-semibold text-[#243447] mb-4">Profil Saya</h3>
+            <div class="flex items-center gap-4">
+                <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#123b68] text-white text-base font-bold">
+                    {{ auth()->user()->initials() }}
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold text-[#243447] truncate">{{ auth()->user()->name }}</p>
+                    <p class="text-xs text-[#66758a] truncate">{{ auth()->user()->email }}</p>
+                    <span class="mt-1.5 inline-flex rounded-full bg-[#eaf3f9] px-2.5 py-0.5 text-[11px] font-medium text-[#1d5f91]">Staff Finance</span>
+                </div>
+            </div>
         </div>
 
-        <div class="space-y-3">
-            @forelse($this->pendingRequests as $request)
-                <div class="flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <flux:link :href="route('approvals.show', $request)" wire:navigate class="text-sm font-medium">
-                            {{ $request->request_number }} — {{ $request->position_name }}
-                        </flux:link>
-                        <div class="text-xs text-zinc-500">
-                            {{ $request->division?->name }} ·
-                            @if($request->estimated_budget)
-                                Est. Rp {{ number_format((float) $request->estimated_budget, 0, ',', '.') }}
-                            @else
-                                Est. —
-                            @endif
+        {{-- Pending queue --}}
+        <div class="lg:col-span-2 rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-semibold text-[#243447]">Menunggu Review Anggaran</h3>
+                <a href="{{ route('approvals.index') }}" wire:navigate class="text-xs font-medium text-[#2878a8]">Approval Inbox →</a>
+            </div>
+            <div class="space-y-2">
+                @forelse($this->pendingRequests as $request)
+                    <a href="{{ route('approvals.show', $request) }}" wire:navigate
+                       class="flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 hover:bg-[#f6f8fb] transition-colors">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-medium text-[#243447] truncate">{{ $request->position_name }}</p>
+                            <p class="text-xs text-[#66758a]">
+                                {{ $request->division?->name }}
+                                @if($request->estimated_budget)
+                                    · <span class="text-[#2878a8]">Rp {{ number_format((float) $request->estimated_budget, 0, ',', '.') }}</span>
+                                @endif
+                            </p>
                         </div>
+                        <flux:button size="xs" variant="primary">Tinjau</flux:button>
+                    </a>
+                @empty
+                    <div class="flex flex-col items-center py-8 text-center">
+                        <flux:icon name="check-circle" class="size-10 text-[#e5eaf0] mb-2" />
+                        <p class="text-sm text-[#94a3b8]">Tidak ada pengajuan menunggu.</p>
                     </div>
-                    <flux:button size="xs" variant="primary" :href="route('approvals.show', $request)" wire:navigate>
-                        Tinjau
-                    </flux:button>
-                </div>
-            @empty
-                <div class="text-sm text-zinc-400 py-4 text-center">
-                    Tidak ada pengajuan menunggu review anggaran.
-                </div>
-            @endforelse
-        </div>
-    </div>
-
-    {{-- ── Profile ────────────────────────────────────────────────────────── --}}
-    <div class="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-900">
-        <div class="flex items-center gap-4">
-            <flux:avatar :name="auth()->user()->name" :initials="auth()->user()->initials()" size="lg" />
-            <div>
-                <div class="font-semibold text-lg">{{ auth()->user()->name }}</div>
-                <div class="text-sm text-zinc-500">{{ auth()->user()->email }}</div>
-                <div class="mt-1 flex gap-2">
-                    @foreach(auth()->user()->roles as $role)
-                        <flux:badge size="sm" variant="pill">{{ $role->display_name }}</flux:badge>
-                    @endforeach
-                </div>
+                @endforelse
             </div>
         </div>
     </div>

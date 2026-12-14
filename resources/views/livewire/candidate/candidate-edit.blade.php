@@ -1,22 +1,18 @@
 <div>
-    <div class="mb-4 text-sm text-zinc-500">
-        <flux:link :href="route('candidates.show', $candidate)" wire:navigate>Kandidat</flux:link>
-        <span class="mx-1">/</span>
-        <span class="text-zinc-900 dark:text-zinc-100">Edit</span>
-    </div>
+    <x-page-header
+        :title="'Edit — '.$candidate->full_name"
+        :breadcrumbs="[
+            ['label' => 'Kandidat', 'href' => route('candidates.index')],
+            ['label' => $candidate->full_name, 'href' => route('candidates.show', $candidate)],
+            ['label' => 'Edit'],
+        ]"
+    />
 
-    <div class="mb-6">
-        <flux:heading size="xl">Edit Kandidat</flux:heading>
-        <flux:subheading>{{ $candidate->full_name }}</flux:subheading>
-    </div>
-
-    <form wire:submit="save">
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900 mb-5">
-            <flux:heading size="md" class="mb-4">Data Pribadi</flux:heading>
+    <form wire:submit="save" class="space-y-5">
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <h3 class="text-sm font-semibold text-[#243447] mb-4">Data Pribadi</h3>
             <div class="grid gap-4 sm:grid-cols-2">
-                <div class="sm:col-span-2">
-                    <flux:input wire:model="fullName" label="Nama Lengkap" required />
-                </div>
+                <div class="sm:col-span-2"><flux:input wire:model="fullName" label="Nama Lengkap" required /></div>
                 <flux:input wire:model="email" type="email" label="Email" required />
                 <flux:input wire:model="phone" label="Nomor Telepon" />
                 <flux:input wire:model="dateOfBirth" type="date" label="Tanggal Lahir" />
@@ -31,8 +27,8 @@
             </div>
         </div>
 
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900 mb-5">
-            <flux:heading size="md" class="mb-4">Pendidikan</flux:heading>
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <h3 class="text-sm font-semibold text-[#243447] mb-4">Pendidikan</h3>
             <div class="grid gap-4 sm:grid-cols-2">
                 <flux:select wire:model="lastEducation" label="Pendidikan Terakhir">
                     <flux:select.option value="">— Pilih —</flux:select.option>
@@ -47,8 +43,8 @@
             </div>
         </div>
 
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900 mb-5">
-            <flux:heading size="md" class="mb-4">Pengalaman & Keahlian</flux:heading>
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
+            <h3 class="text-sm font-semibold text-[#243447] mb-4">Pengalaman & Keahlian</h3>
             <div class="space-y-4">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <flux:input wire:model="yearsOfExperience" type="number" label="Lama Pengalaman (tahun)" min="0" />
@@ -64,11 +60,11 @@
             </div>
         </div>
 
-        <div class="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900 mb-5">
+        <div class="rounded-xl border border-[#e5eaf0] bg-white shadow-sm p-5">
             <flux:textarea wire:model="notes" label="Catatan SDM" rows="2" />
         </div>
 
-        <div class="flex justify-end gap-3">
+        <div class="flex justify-end gap-3 pb-6">
             <flux:button variant="ghost" :href="route('candidates.show', $candidate)" wire:navigate type="button">Batal</flux:button>
             <flux:button variant="primary" type="submit" wire:loading.attr="disabled">
                 <span wire:loading.remove wire:target="save">Simpan Perubahan</span>
